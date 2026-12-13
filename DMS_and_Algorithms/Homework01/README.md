@@ -1,4 +1,6 @@
-# Bài tập 1 – Toán rời rạc và Thuật toán (CH KHDL QH2023)
+# Bài tập 1 – Toán rời rạc và Thuật toán (CH KHDL QH2026)
+
+Nhóm 3: Hoàng Kim Giáp, Nguyễn Thị Giang, Đỗ Thảo Giang, Nguyễn Thị Thu Huệ. Giảng viên: PGS.TS Nguyễn Thị Hồng Minh.
 
 Báo cáo: `report/main.pdf`, định dạng Springer LNCS (`llncs.cls` v2.26 và `splncs04.bst` đi kèm trong `report/`; không áp giới hạn số trang). Mã nguồn: `code/`.
 
