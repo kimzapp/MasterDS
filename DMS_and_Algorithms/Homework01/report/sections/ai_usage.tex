@@ -1,0 +1,31 @@
+% =====================================================================
+\section*{Khai báo sử dụng công cụ AI}
+% =====================================================================
+
+Theo yêu cầu của đề bài, nhóm khai báo việc sử dụng công cụ AI như sau.
+
+\paragraph{Công cụ.} Claude Code (mô hình Claude Opus 5.5 của Anthropic), dùng trong trình soạn
+thảo VS Code.
+
+\paragraph{Dùng vào việc gì.}
+\begin{itemize}
+  \item Lập kế hoạch thực hiện bài tập và đề xuất bố cục báo cáo.
+  \item Soạn bản nháp lời văn cho cả ba bài, gồm các chứng minh và phần phân tích độ phức tạp.
+  \item Viết mã nguồn Python: các thuật toán khoảng cách soạn thảo, quay lui cho Subset Sum,
+        script sinh giả thuyết bằng Whisper, script thực nghiệm sinh hình và bảng, bộ kiểm thử.
+  \item Viết mã LaTeX theo định dạng LNCS (bố cục, hình TikZ, cây tìm kiếm).
+\end{itemize}
+
+\paragraph{Không dùng AI cho.} Các con số thực nghiệm trong báo cáo không do AI viết ra. Chúng
+được sinh tự động bởi \texttt{experiments/run\_all.py} khi chạy trên máy của nhóm và chèn vào báo
+cáo qua tệp \texttt{tables/numbers.tex}. Chạy lại \texttt{make all} sẽ cho ra lại toàn bộ số liệu.
+
+\paragraph{Nhóm kiểm chứng.}
+\begin{itemize}
+  \item Đối chiếu kết quả của mọi thuật toán với thư viện độc lập \texttt{rapidfuzz} trên hơn
+        1000 cặp chuỗi ngẫu nhiên và trên toàn bộ dữ liệu thật (kiểm thử tự động, \texttt{make test}).
+  \item Đọc lại và kiểm tra từng chứng minh, đối chiếu với giáo trình~\cite{kleinberg2006,clrs2022}
+        và bài báo gốc~\cite{ukkonen1985,myers1999}.
+  \item Chạy tay ví dụ Subset Sum và so sánh với vết chạy của chương trình.
+  \item {[}Các thành viên bổ sung: những phần đã tự sửa, viết lại hoặc không đồng ý với AI.{]}
+\end{itemize}

@@ -1,0 +1,58 @@
+# ===== Dữ liệu lớn, tải lại được =====
+# LibriSpeech test-clean (~700 MB sau giải nén) – tải lại bằng `make data` trong Homework01
+**/code/data/raw/
+*.tar.gz
+*.zip
+
+# ===== Tài liệu bên ngoài, không phải của mình (bản quyền / thông tin nội bộ) =====
+# Slide gốc của giảng viên
+DMS_and_Algorithms/Lecture4_CompromisePrincipleBasedMethods/5. Lecture 4 - Methods for designing algorithm - part 2.pdf
+# Template slide có logo, bản quyền và thông tin cá nhân của người khác
+DMS_and_Algorithms/Lecture4_CompromisePrincipleBasedMethods/Slides.pdf
+
+# ===== Claude Code =====
+# Chia sẻ: CLAUDE.md và .claude/skills/ (quy tắc chung cho cả nhóm)
+# Không chia sẻ: thiết lập cá nhân của từng người
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/*.local.*
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+*.egg-info/
+
+# ===== LaTeX: tệp trung gian (giữ lại main.pdf) =====
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# ===== Office: tệp khoá tạm =====
+~$*
+.~lock.*#
+
+# ===== Hệ điều hành / editor =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
