@@ -152,8 +152,8 @@ class Alignment:
 def align(a: Seq, b: Seq) -> Alignment:
     """Bảng đầy đủ + truy vết ngược để khôi phục dãy phép biến đổi.
 
-    Thứ tự ưu tiên khi hòa: khớp/thay → xóa → chèn (giống quy ước của
-    các công cụ chấm WER như sclite/jiwer).
+    Thứ tự ưu tiên khi hòa: khớp/thay → xóa → chèn. Quy tắc khác có thể cho
+    cách chia S/D/I khác nhưng cùng tổng S + D + I.
     """
     D = dp_table(a, b)
     i, j = len(a), len(b)
@@ -262,11 +262,13 @@ def banded_doubling(a: Seq, b: Seq) -> int:
 # 6. Bit-parallel (Myers 1999, dạng của Hyyrö 2001) – O(n * ceil(m / w))
 # --------------------------------------------------------------------------
 def myers_bitparallel(a: Seq, b: Seq) -> int:
-    """Biểu diễn mỗi cột của bảng D bằng hai vector bit độ chênh lệch
-    (+1 / -1) và cập nhật cả cột bằng vài phép toán bit.
+    """Biểu diễn mỗi hàng D[i][·] (dọc theo dãy ngắn hơn; là "cột" trong cách
+    trình bày gốc của Myers) bằng hai vector bit độ chênh lệch (+1 / -1) và
+    cập nhật cả hàng bằng vài phép toán bit.
 
-    Python dùng số nguyên độ dài tùy ý nên một "word" ở đây dài m bit; chi
-    phí mỗi phép toán là O(m / 64) ở mức máy.
+    Python dùng số nguyên độ dài tùy ý nên một "word" ở đây dài m bit (m là
+    độ dài dãy ngắn hơn). CPython lưu số nguyên thành các "chữ số" 30 bit, nên
+    chi phí mỗi phép toán là O(m / 30) ở mức máy.
     """
     if len(b) > len(a):
         a, b = b, a

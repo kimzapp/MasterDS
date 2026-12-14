@@ -27,6 +27,7 @@
 \usepackage{csquotes}
 \usepackage[hidelinks]{hyperref}
 \renewcommand\UrlFont{\color{blue}\rmfamily}
+\pdfstringdefDisableCommands{\let\unskip\relax}
 
 \setlist{itemsep=1pt,topsep=3pt}
 \setlength{\emergencystretch}{3em}
@@ -79,12 +80,12 @@
 \input{tables/numbers.tex}
 
 \begin{document}
-\def\andname{và}\def\lastandname{\unskip{} và}
+\def\andname{và}\def\lastandname{\texorpdfstring{\unskip{} và}{ và}}
 
-\title{Các khái niệm cơ bản về thuật toán\\ và các phương pháp thiết kế thuật toán%
+\title{Các khái niệm cơ bản về thuật toán\texorpdfstring{\\}{} và các phương pháp thiết kế thuật toán%
   \thanks{Bài tập 1, môn Toán rời rạc và Thuật toán. Giảng viên: PGS.TS Nguyễn Thị Hồng Minh.
   Lớp Cao học Khoa học dữ liệu (KHDL), Khóa QH2026. Hà Nội, tháng 12/2026.}}
-\subtitle{Giải bài toán bằng thuật toán, phương pháp quay lui,\\ và khoảng cách soạn thảo
+\subtitle{Giải bài toán bằng thuật toán, phương pháp quay lui,\texorpdfstring{\\}{} và khoảng cách soạn thảo
   trên dữ liệu nhận dạng tiếng nói thật}
 \titlerunning{Thuật toán và các phương pháp thiết kế thuật toán}
 
@@ -103,10 +104,11 @@ giá độ phức tạp, cài đặt và thực nghiệm; đồng thời nêu c�
 đầy đủ, đánh giá độ phức tạp, minh họa bằng bài toán Tổng tập con, và ứng dụng trong khai phá tập
 phổ biến và chọn đặc trưng. \emph{Thứ ba}, nhóm giải bài toán thực tiễn: tính tỉ lệ lỗi từ (WER)
 của hệ nhận dạng tiếng nói, quy về bài toán khoảng cách soạn thảo. Sáu thuật toán, từ đệ quy thuần
-tới quy hoạch động dải hẹp và bit-parallel, được cài đặt, chứng minh và so sánh trên
-$\numNUtt$ câu thật của LibriSpeech, với giả thuyết của hai mô hình Whisper. Mọi cách cài đặt đúng
-đều cho cùng kết quả (WER $\numWerTiny\%$ và $\numWerBase\%$), nhưng thời gian và bộ nhớ chênh
-nhau tới hàng trăm lần. Thực nghiệm xác nhận các dự báo lý thuyết, đồng thời chỉ ra những hằng số
+tới quy hoạch động dải hẹp và bit-parallel, được cài đặt, chứng minh và so sánh; năm thuật toán
+chạy được trên dữ liệu thật được dùng để chấm $\numNUtt$ câu của LibriSpeech, với giả thuyết của
+hai mô hình Whisper. Năm thuật toán
+cho cùng số lỗi tới từng đơn vị (WER $\numWerTiny\%$ và $\numWerBase\%$), nhưng thời gian chạy
+chênh nhau tới hàng nghìn lần và bộ nhớ còn chênh nhiều hơn. Thực nghiệm xác nhận các dự báo lý thuyết, đồng thời chỉ ra những hằng số
 mà phân tích tiệm cận bỏ qua.\footnote{Mã nguồn, dữ liệu đã xử lý và lệnh tái lập toàn bộ kết
 quả (\texttt{make all}) nằm trong thư mục \texttt{code/} đi kèm báo cáo; xem \texttt{README.md}.}
 
@@ -118,17 +120,28 @@ Tỉ lệ lỗi từ (WER).}
 \input{sections/bai2}
 \input{sections/bai3}
 
+\clearpage
 \section*{Phân công công việc}
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+{\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}Xr@{}}
   \toprule
   Thành viên & Nội dung phụ trách & Đóng góp \\
   \midrule
-  Hoàng Kim Giáp & [nội dung phụ trách] & [..]\% \\
-  Nguyễn Thị Giang & [nội dung phụ trách] & [..]\% \\
-  Đỗ Thảo Giang & [nội dung phụ trách] & [..]\% \\
-  Nguyễn Thị Thu Huệ & [nội dung phụ trách] & [..]\% \\
+  Hoàng Kim Giáp\newline(trưởng nhóm) & Lập kế hoạch, phân công và điều phối nhóm. Bài~3: thiết kế
+    và cài đặt sáu thuật toán khoảng cách soạn thảo, sinh giả thuyết Whisper, xây dựng và chạy các
+    thực nghiệm. Tổng hợp, biên tập báo cáo LaTeX và rà soát bản cuối. & 34\% \\
+  \addlinespace
+  Nguyễn Thị Giang & Bài~1: quy trình giải bài toán bằng thuật toán, giới hạn của tính toán, góc
+    nhìn khoa học dữ liệu. Bài~3: mục Dữ liệu (LibriSpeech, chuẩn hóa văn bản) và mục Thảo luận,
+    khuyến nghị. & 22\% \\
+  \addlinespace
+  Đỗ Thảo Giang & Bài~2: lược đồ quay lui, chứng minh tính đúng, đánh giá độ phức tạp; cài đặt,
+    chạy tay và thực nghiệm Subset Sum; ứng dụng trong khoa học dữ liệu. & 22\% \\
+  \addlinespace
+  Nguyễn Thị Thu Huệ & Bài~3: mô hình hóa, công thức truy hồi và các chứng minh (Mệnh đề~2,
+    Bổ đề~2); bộ kiểm thử tính đúng; phân tích lỗi S/D/I của hai mô hình. Tài liệu tham khảo. & 22\% \\
   \bottomrule
-\end{tabularx}
+\end{tabularx}}
 
 \input{sections/ai_usage}
 

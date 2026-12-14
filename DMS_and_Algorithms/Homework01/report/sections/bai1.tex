@@ -35,7 +35,8 @@ Từ định nghĩa suy ra các tính chất mà một thuật toán phải có:
 Cần phân biệt ba khái niệm hay bị dùng lẫn: \emph{bài toán} (cái cần giải), \emph{thuật toán}
 (cách giải, độc lập với ngôn ngữ lập trình) và \emph{chương trình} (một cài đặt cụ thể của
 thuật toán). Một bài toán có thể có nhiều thuật toán. Ví dụ, Bài~3 trình bày sáu thuật toán
-cho cùng bài toán khoảng cách soạn thảo, với độ phức tạp khác nhau từ hàm mũ đến gần tuyến tính.
+cho cùng bài toán khoảng cách soạn thảo, với độ phức tạp khác nhau: từ hàm mũ, qua bình phương,
+tới $O(d\cdot n)$ phụ thuộc vào chính kết quả cần tính.
 Một thuật toán cũng có thể có nhiều cài đặt.
 
 \subsection{Quy trình giải bài toán bằng thuật toán}
@@ -127,8 +128,8 @@ lớn lên. Đây là điều mà thực nghiệm trên dữ liệu nhỏ không
 \paragraph{Bước 6 – Cài đặt và kiểm thử.}
 Chọn cấu trúc dữ liệu phù hợp, cài đặt thuật toán, rồi kiểm thử với các trường hợp biên (chuỗi
 rỗng, hai chuỗi trùng nhau…), dữ liệu ngẫu nhiên, và đối chiếu với một cài đặt tham chiếu đáng
-tin cậy. Trong Bài~3, mọi cài đặt được đối chiếu với nhau và với thư viện \texttt{rapidfuzz}
-trên hơn một nghìn cặp chuỗi, và được kiểm tra các tiên đề của một metric.
+tin cậy. Trong Bài~3, các cài đặt được đối chiếu với thư viện \texttt{rapidfuzz} trên hơn một
+nghìn cặp chuỗi, và kết quả được kiểm tra theo các tiên đề của một metric.
 
 \paragraph{Bước 7 – Thực nghiệm và đánh giá.}
 Đo thời gian, bộ nhớ trên dữ liệu thật và dữ liệu có kiểm soát; đối chiếu với dự báo lý thuyết.

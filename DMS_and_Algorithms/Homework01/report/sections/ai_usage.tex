@@ -14,18 +14,33 @@ thảo VS Code.
   \item Viết mã nguồn Python: các thuật toán khoảng cách soạn thảo, quay lui cho Subset Sum,
         script sinh giả thuyết bằng Whisper, script thực nghiệm sinh hình và bảng, bộ kiểm thử.
   \item Viết mã LaTeX theo định dạng LNCS (bố cục, hình TikZ, cây tìm kiếm).
+  \item Rà soát lỗi bản báo cáo và soạn nháp bảng phân công công việc theo đề nghị của trưởng nhóm.
 \end{itemize}
 
-\paragraph{Không dùng AI cho.} Các con số thực nghiệm trong báo cáo không do AI viết ra. Chúng
-được sinh tự động bởi \texttt{experiments/run\_all.py} khi chạy trên máy của nhóm và chèn vào báo
-cáo qua tệp \texttt{tables/numbers.tex}. Chạy lại \texttt{make all} sẽ cho ra lại toàn bộ số liệu.
+\paragraph{Nguồn gốc các con số.} Các số đo (thời gian, bộ nhớ, số lỗi, số nút) không được gõ
+tay. Chúng được sinh tự động bởi \texttt{experiments/run\_all.py} (mã do AI hỗ trợ viết) khi chạy
+trên máy của nhóm, và được chèn vào bảng, hình và lời văn qua tệp \texttt{tables/numbers.tex}. Một
+số con số suy ra từ các số đo này được ghi trực tiếp trong lời văn, ví dụ số byte mỗi ô của bảng,
+ước lượng 12\,GB cho bản ghi 20\,000 từ, tỉ lệ ô có giá trị lớn hơn 256. Chạy lại \texttt{make all}
+sẽ sinh lại toàn bộ bảng và hình; thời gian đo có thể dao động giữa các lần chạy.
 
 \paragraph{Nhóm kiểm chứng.}
 \begin{itemize}
-  \item Đối chiếu kết quả của mọi thuật toán với thư viện độc lập \texttt{rapidfuzz} trên hơn
-        1000 cặp chuỗi ngẫu nhiên và trên toàn bộ dữ liệu thật (kiểm thử tự động, \texttt{make test}).
-  \item Đọc lại và kiểm tra từng chứng minh, đối chiếu với giáo trình~\cite{kleinberg2006,clrs2022}
-        và bài báo gốc~\cite{ukkonen1985,myers1999}.
-  \item Chạy tay ví dụ Subset Sum và so sánh với vết chạy của chương trình.
-  \item {[}Các thành viên bổ sung: những phần đã tự sửa, viết lại hoặc không đồng ý với AI.{]}
+  \item Đối chiếu kết quả của các thuật toán A2--A6 với thư viện độc lập \texttt{rapidfuzz}
+        (kiểm thử tự động, \texttt{make test}) trên 1008 cặp chuỗi (8 trường hợp biên và 1000 cặp
+        ngẫu nhiên), 300 cặp dãy từ và 500 câu thật chọn ngẫu nhiên; A1 được đối chiếu trên các
+        chuỗi dài không quá 6. Script thực nghiệm kiểm tra thêm trên toàn bộ \numNUtt{} câu, ở cả
+        mức từ và mức ký tự.
+  \item Các quyết định chính do nhóm đưa ra, không do AI tự chọn: dùng phương pháp quay lui cho
+        Bài~2; chọn bài toán tính WER trên LibriSpeech với hai mô hình Whisper cho Bài~3; trình bày
+        theo định dạng Springer LNCS.
+  \item Sau bản nháp đầu, nhóm yêu cầu một lượt rà soát riêng, đối chiếu từng con số trong lời văn
+        với bảng số liệu. Lượt rà soát chỉ ra các lỗi như: tham chiếu chéo trỏ sai mục, đếm sai số
+        lỗi trong ví dụ ``nineteen twenty''/``1920'', mô tả sai kích thước chữ số của số nguyên
+        Python, và giải thích về bộ nhớ chưa khớp với số đo. Nhóm quyết định sửa toàn bộ, chạy lại
+        kiểm thử và biên dịch lại báo cáo.
+  \item Một lượt rà soát thứ hai, cũng bằng Claude Code, đối chiếu lời văn với mã nguồn và dữ
+        liệu. Lượt này chỉ ra một số khẳng định rộng hơn mức số liệu cho phép (ví dụ phạm vi kiểm
+        thử, cách đo thời gian, so sánh phân phối WER của hai mô hình) và một lỗi trong
+        \texttt{Makefile}. Nhóm yêu cầu sửa các lỗi này.
 \end{itemize}

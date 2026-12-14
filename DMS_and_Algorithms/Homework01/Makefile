@@ -17,7 +17,10 @@ $(RAW)/LibriSpeech/test-clean:
 	curl -L -o $(RAW)/test-clean.tar.gz https://www.openslr.org/resources/12/test-clean.tar.gz
 	tar xzf $(RAW)/test-clean.tar.gz -C $(RAW)
 
-$(HYP): | $(RAW)/LibriSpeech/test-clean
+# Chỉ tải âm thanh khi phải sinh lại hypotheses.csv; nếu tệp đã có (bản nộp kèm sẵn)
+# thì `make experiments` không tải gì.
+$(HYP):
+	$(MAKE) $(RAW)/LibriSpeech/test-clean
 	cd $(CODE) && $(PY) -m data.make_hypotheses --root data/raw/LibriSpeech/test-clean --out data/hypotheses.csv
 
 data: $(HYP)

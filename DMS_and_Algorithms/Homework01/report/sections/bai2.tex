@@ -5,6 +5,7 @@
 
 \subsection{Ý tưởng}
 
+Quay lui là một trong các phương pháp thiết kế thuật toán của học phần~\cite{minh_slides}.
 Nhiều bài toán tổ hợp yêu cầu tìm (một, tất cả, hoặc tốt nhất) các cấu hình thỏa mãn một tập
 ràng buộc, trong đó mỗi cấu hình là một vector
 \[
@@ -58,9 +59,9 @@ Lược đồ có ba biến thể thường gặp:
   \item \textbf{Liệt kê mọi nghiệm}: như trên.
   \item \textbf{Tìm một nghiệm}: Try trả về \texttt{true} ngay khi gặp nghiệm đầu tiên, và
         vòng lặp dừng khi lời gọi con trả về \texttt{true}.
-  \item \textbf{Tìm nghiệm tối ưu}: lưu nghiệm tốt nhất hiện có $x^\ast$ với giá trị
-        $f^\ast$. Điều kiện Promising được thay bằng \emph{cận}: nhánh có cận dưới
-        $\ge f^\ast$ thì bị cắt. Đây chính là phương pháp \emph{nhánh cận}.
+  \item \textbf{Tìm nghiệm tối ưu} (xét bài toán cực tiểu hóa $f$): lưu nghiệm tốt nhất hiện có
+        $x^\ast$ với giá trị $f^\ast$. Điều kiện Promising được thay bằng \emph{cận}: nhánh có cận
+        dưới $\ge f^\ast$ thì bị cắt. Đây chính là phương pháp \emph{nhánh cận}.
 \end{itemize}
 
 \subsection{Chứng minh tính đúng}
@@ -142,7 +143,7 @@ Gọi $N$ là số nút của cây tìm kiếm thực sự được thăm, và $
         người ta thường đo bằng thực nghiệm, hoặc ước lượng kích thước cây bằng phương pháp
         Monte Carlo của Knuth~\cite{knuth1975}: đi một đường ngẫu nhiên từ gốc, ở mỗi nút chọn
         ngẫu nhiên một con, rồi lấy $\hat N=1+d_1+d_1d_2+\cdots$, với $d_k$ là số con của nút
-        được chọn ở độ sâu $k$. Đây là ước lượng không chệch của $N$.
+        được chọn ở độ sâu $k-1$ (gốc ở độ sâu 0). Đây là ước lượng không chệch của $N$.
 \end{itemize}
 
 \subsection{Minh họa: bài toán Tổng tập con (Subset Sum)}
@@ -159,8 +160,8 @@ là $\sum_i w_ix_i=T$. Ta sắp $w$ giảm dần và dùng hai đại lượng p
 \begin{itemize}
   \item Accept($x_i=1$) $\iff s+w_i\le T$. Điều kiện này an toàn (G1) vì mọi $w$ đều dương: nếu
         $s+w_i>T$ thì mọi phần mở rộng đều có tổng $>T$.
-  \item Promising$\iff s+\mathrm{rest}_i\ge T$. Điều kiện này an toàn (G2) vì kể cả chọn hết các
-        phần tử còn lại cũng chỉ đạt $s+\mathrm{rest}_i<T$.
+  \item Promising$\iff s+\mathrm{rest}_i\ge T$. Điều kiện này an toàn (G2): nếu nó sai, tức
+        $s+\mathrm{rest}_i<T$, thì kể cả chọn hết các phần tử còn lại cũng không đạt tới $T$.
   \item Nếu $s=T$ thì cách mở rộng hợp lệ duy nhất là không chọn thêm phần tử nào (do $w>0$).
         Ta ghi nhận nghiệm và dừng nhánh ngay, tránh đi hết các tầng còn lại.
 \end{itemize}
@@ -178,7 +179,7 @@ là $\sum_i w_ix_i=T$. Ta sắp $w$ giảm dần và dùng hai đại lượng p
 \end{lenh}
 \end{giama}
 
-\paragraph{Chạy tay.} Với $w=(7,5,4,3,2)$ và $T=10$, cây tìm kiếm trong
+\paragraph{Ví dụ minh họa.} Với $w=(7,5,4,3,2)$ và $T=10$, cây tìm kiếm trong
 Hình~\ref{fig:cayql} chỉ có 17 nút, so với $2^6-1=63$ nút của cây đầy đủ, và tìm được đúng hai
 nghiệm $\{7,3\}$ và $\{5,3,2\}$. Cây này được vẽ theo đúng vết chạy của chương trình
 \texttt{code/backtracking/subset\_sum.py}.
@@ -226,13 +227,14 @@ vì $s+\mathrm{rest}_i<T$. Các nhánh ``$+5$'' dưới nút $7$, ``$+4$'' dư�
 \end{figure}
 
 \paragraph{Độ phức tạp.} Mỗi nút tốn $O(1)$ vì $s$ được cập nhật tăng dần và $\mathrm{rest}$ đã
-tính trước. Vậy $T(n)=O(N)$. Trong trường hợp xấu nhất $N=\Theta(2^n)$, cộng thêm
+tính trước; riêng việc ghi lại một nghiệm tốn $O(n)$. Vậy $T(n)=O(N+n\cdot\#\text{nghiệm})$. Trong trường hợp xấu nhất $N=\Theta(2^n)$, cộng thêm
 $O(n\log n)$ cho bước sắp xếp. Bộ nhớ là $O(n)$.
 
 \paragraph{Thực nghiệm.} Với dữ liệu ngẫu nhiên $w_i\in[1,1000]$ và $T=\lfloor\sum w_i/2\rfloor$
 (trường hợp khó: số nghiệm lớn nhất khi $T$ ở giữa), Bảng~\ref{tab:bt} và
-Hình~\ref{fig:btnodes} so sánh số nút được thăm. Hai phiên bản luôn cho cùng tập nghiệm; điều này
-được kiểm tra tự động với mọi $n\le16$. Việc cắt nhánh giảm số nút từ vài lần (khi $n$ nhỏ) tới hàng chục lần, và tỉ lệ nút còn lại giảm dần khi $n$ tăng. Với
+Hình~\ref{fig:btnodes} so sánh số nút được thăm. Với $n\le16$, script thực nghiệm chạy cả hai phiên
+bản trên 5 bộ dữ liệu ngẫu nhiên cho mỗi $n$ và kiểm tra tự động rằng chúng cho cùng tập nghiệm. Việc cắt nhánh giảm số nút từ vài lần (khi $n$ nhỏ) tới hàng chục lần, và tỉ lệ nút còn lại có xu hướng giảm khi $n$ tăng (không giảm đều vì dữ
+liệu ngẫu nhiên). Với
 $n=\numBtMaxN$, cây đầy đủ có $\numBtFull$ nút, còn quay lui có cắt nhánh chỉ thăm
 $\numBtPruned$ nút (trung vị). Tuy vậy, số nút vẫn tăng theo hàm mũ, phù hợp với việc bài toán
 là $\mathrm{NP}$-đầy đủ: cắt nhánh làm \emph{giảm cơ số}, không làm mất tính hàm mũ.
@@ -288,7 +290,8 @@ như forward/backward stepwise vốn không bảo đảm tối ưu.
 
 \paragraph{Các ứng dụng khác.}
 Bài toán thỏa mãn ràng buộc (xếp lịch phòng học, phân ca), làm sạch dữ liệu theo ràng buộc toàn
-vẹn, học cây quyết định tối ưu (các thuật toán DL8.5, MurTree duyệt theo chiều sâu kèm cắt nhánh),
+vẹn, học cây quyết định tối ưu (các thuật toán DL8.5~\cite{aglin2020} và MurTree~\cite{demirovic2022}
+duyệt theo chiều sâu kèm cắt nhánh),
 và giải mã có ràng buộc trong xử lý ngôn ngữ tự nhiên.
 
 \subsection{Từ quay lui đến quy hoạch động: cầu nối sang Bài 3}
@@ -297,7 +300,7 @@ Công thức truy hồi của khoảng cách soạn thảo (mục~\ref{sec:bai3}
 lui: để biến $r_{1..i}$ thành $h_{1..j}$, ta \emph{thử} ba lựa chọn cho phần tử cuối (xóa $r_i$,
 chèn $h_j$, hoặc khớp/thay $r_i$ bằng $h_j$), giải bài toán con, rồi quay lui để thử lựa chọn kế
 tiếp. Cây tìm kiếm có bậc 3 và độ sâu tới $n+m$, nên số lời gọi tăng theo hàm mũ (số Delannoy,
-$\approx(3+2\sqrt2)^n$ khi $n=m$). Thực nghiệm ở mục~\ref{sec:naive} cho thấy mỗi lần tăng $n$
+$\approx(3+2\sqrt2)^n$ khi $n=m$). Thực nghiệm ở mục~\ref{sec:naive} (phần \emph{Đệ quy thuần so với đệ quy có ghi nhớ}) cho thấy mỗi lần tăng $n$
 thêm 1, số lời gọi tăng khoảng $\numNaiveGrowth$ lần.
 
 Điểm khác với Subset Sum là cây này có \textbf{các bài toán con trùng lặp}: chỉ có

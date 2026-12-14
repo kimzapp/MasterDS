@@ -302,7 +302,14 @@ def exp_naive(df: pd.DataFrame, quick: bool) -> dict:
     last = res.iloc[-1]
     growth = float((res.naive_calls.iloc[-1] / res.naive_calls.iloc[-2]))
     per_call = float(last.naive_seconds / last.naive_calls)
-    calls20 = float(last.naive_calls * growth ** (20 - last.n))
+    # Số lời gọi chính xác cho n = m = 20 theo truy hồi C(i,j) = 1 + C(i-1,j) + C(i,j-1) + C(i-1,j-1),
+    # C(0,j) = C(i,0) = 1 (không phụ thuộc nội dung câu vì A1 luôn thử cả ba nhánh).
+    C = [[1] * 21 for _ in range(21)]
+    for i in range(1, 21):
+        for j in range(1, 21):
+            C[i][j] = 1 + C[i - 1][j] + C[i][j - 1] + C[i - 1][j - 1]
+    assert C[int(last.n)][int(last.n)] == int(last.naive_calls)
+    calls20 = float(C[20][20])
     return {"naive_per_call_us": 1e6 * per_call, "naive_calls20": calls20,
             "naive_years20": calls20 * per_call / (365.25 * 24 * 3600),
             "naive_max_n": int(last.n), "naive_max_calls": int(last.naive_calls),
@@ -372,6 +379,25 @@ def inject_errors(ref: list[str], rate: float, vocab: list[str], rng: random.Ran
     return out
 
 
+def write_distance_table(res: pd.DataFrame, n_ref: int) -> None:
+    """Bảng 9: thời gian nhỏ nhất (ms, 1 chữ số thập phân) theo nguồn lỗi.
+
+    Cột "Tỉ lệ lỗi giả lập" là xác suất gây lỗi danh nghĩa; cột d/n là tỉ lệ lỗi thực sự."""
+    keys = ["dp_two_rows", "banded_doubling", "myers_bitparallel"]
+    lines = [r"\begin{tabular}{lrrr" + "r" * len(keys) + "}", r"\toprule",
+             r"& & & & \multicolumn{3}{c}{Thời gian (ms)} \\", r"\cmidrule(l){5-7}",
+             r"Nguồn lỗi & Tỉ lệ lỗi giả lập & $d$ & $d/n$ & A4 hai hàng & A5 dải hẹp & A6 bit-parallel \\",
+             r"\midrule"]
+    for (src, p), g in res.groupby(["source", "rate"], sort=False):
+        name = "giả lập" if src == "synthetic" else MODEL[src][0]
+        nominal = f"{100 * p:.0f}\\%" if src == "synthetic" else "--"
+        d = int(g.d.iloc[0])
+        cells = [f"{1000 * g[g.algo == k]['t'].iloc[0]:.1f}" for k in keys]
+        lines.append(f"{name} & {nominal} & {d} & {100 * d / n_ref:.1f}\\% & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (TAB / "distance.tex").write_text("\n".join(lines) + "\n")
+
+
 def exp_distance(df: pd.DataFrame, quick: bool) -> dict:
     n = 800 if quick else 2000
     rng = random.Random(SEED)
@@ -426,15 +452,7 @@ def exp_distance(df: pd.DataFrame, quick: bool) -> dict:
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=7)
     save(fig, "distance")
 
-    lines = [r"\begin{tabular}{lrr" + "r" * len(keys) + "}", r"\toprule",
-             r"Nguồn lỗi & Tỉ lệ & $d$ & " + " & ".join(ALGO[k][0] for k in keys) + r" \\",
-             r"\midrule"]
-    for (src, p), g in res.groupby(["source", "rate"], sort=False):
-        name = "giả lập" if src == "synthetic" else MODEL[src][0]
-        cells = [f"{1000 * g[g.algo == k]['t'].iloc[0]:.0f}" for k in keys]
-        lines.append(f"{name} & {100 * p:.1f}\\% & {int(g.d.iloc[0])} & " + " & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    (TAB / "distance.tex").write_text("\n".join(lines) + "\n")
+    write_distance_table(res, len(ref))
 
     s = res[res.source == "synthetic"]
     def sp(key, p):  # tăng tốc so với QHĐ hai hàng, lỗi giả lập tỉ lệ p  # noqa: E306
@@ -483,7 +501,7 @@ def exp_errors(df: pd.DataFrame, quick: bool) -> dict:
     lines += [r"\bottomrule", r"\end{tabular}"]
     (TAB / "sdi.tex").write_text("\n".join(lines) + "\n")
 
-    lines = [r"\begin{tabular}{lrlr}", r"\toprule",
+    lines = [r"\begin{tabular}{lr@{\hspace{2.5em}}lr}", r"\toprule",
              r"\multicolumn{2}{c}{Whisper-tiny.en} & \multicolumn{2}{c}{Whisper-base.en} \\",
              r"\cmidrule(lr){1-2}\cmidrule(lr){3-4}",
              r"Tham chiếu $\rightarrow$ giả thuyết & Số lần & Tham chiếu $\rightarrow$ giả thuyết & Số lần \\",
@@ -609,11 +627,12 @@ def machine_info() -> dict:
 def write_numbers(s: dict) -> None:
     """Xuất các con số dùng trong lời văn của báo cáo dưới dạng macro LaTeX."""
     def fmt_int(x):
-        return f"{int(x):,}".replace(",", "\\,")
+        return f"{int(round(x)):,}".replace(",", "\\,")
     m = {
         "NUtt": fmt_int(s["n_utt"]), "NSpk": s["n_spk"], "NChapter": s["n_chapter"],
         "RefWords": fmt_int(s["ref_words"]), "RefChars": fmt_int(s["ref_chars"]),
         "MaxWords": s["max_words"], "MeanWords": f"{s['mean_words']:.1f}",
+        "MeanChars": f"{s['ref_chars'] / s['n_utt']:.0f}",
         "WerTiny": f"{100 * s['wer_tiny']:.2f}", "WerBase": f"{100 * s['wer_base']:.2f}",
         "CerTiny": f"{100 * s['cer_tiny']:.2f}", "CerBase": f"{100 * s['cer_base']:.2f}",
         "SlopeMemo": f"{s['slopes']['memo_topdown']:.2f}",
@@ -625,9 +644,9 @@ def write_numbers(s: dict) -> None:
         "NaiveMaxN": s["naive_max_n"], "NaiveMaxCalls": fmt_int(s["naive_max_calls"]),
         "NaiveMaxSec": f"{s['naive_max_seconds']:.1f}", "NaiveGrowth": f"{s['naive_growth']:.1f}",
         "NaivePerCall": f"{s['naive_per_call_us']:.2f}",
-        "NaiveCallsTwenty": "%.0f\\times10^{%d}" % (s["naive_calls20"] / 10 ** int(np.log10(s["naive_calls20"])),
+        "NaiveCallsTwenty": "%.1f\\times10^{%d}" % (s["naive_calls20"] / 10 ** int(np.log10(s["naive_calls20"])),
                                                    int(np.log10(s["naive_calls20"]))),
-        "NaiveYearsTwenty": f"{s['naive_years20']:.0f}",
+        "NaiveYearsTwenty": f"{s['naive_years20']:.1f}",
         "SpeedBandTiny": f"{s['dist_real']['tiny']['speed_band']:.1f}",
         "SpeedBandBase": f"{s['dist_real']['base']['speed_band']:.1f}",
         "SpeedMyersTiny": f"{s['dist_real']['tiny']['speed_myers']:.0f}",
