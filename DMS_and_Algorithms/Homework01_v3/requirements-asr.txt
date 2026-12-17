@@ -1,0 +1,4 @@
+-r requirements.txt
+# Chỉ cần khi sinh lại giả thuyết ASR (data/make_hypotheses.py); cần thêm ffmpeg
+torch>=2.2
+transformers>=4.40
